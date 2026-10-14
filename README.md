@@ -8,10 +8,26 @@ Package `com.walsoup.linen`, MIT license.
 
 The [examples](#examples) as rendered on an emulator. CI captures them again on every push to `main`.
 
-| | List | Settings | Review sheet | Controls |
+**Screens**
+
+| | List | Detail | Settings | Search | Editor | Onboarding |
+|---|---|---|---|---|---|---|
+| Light | ![](screenshots/list-light.webp) | ![](screenshots/detail-light.webp) | ![](screenshots/settings-light.webp) | ![](screenshots/search-light.webp) | ![](screenshots/editor-light.webp) | ![](screenshots/onboarding-light.webp) |
+| Dark | ![](screenshots/list-dark.webp) | ![](screenshots/detail-dark.webp) | ![](screenshots/settings-dark.webp) | ![](screenshots/search-dark.webp) | ![](screenshots/editor-dark.webp) | ![](screenshots/onboarding-dark.webp) |
+
+**Recording and overlays**
+
+| | Live recording | Review sheet | Confirm dialog | Picker sheet | Snackbar |
+|---|---|---|---|---|---|
+| Light | ![](screenshots/live-light.webp) | ![](screenshots/review-light.webp) | ![](screenshots/dialog-light.webp) | ![](screenshots/sheet-light.webp) | ![](screenshots/snackbar-light.webp) |
+| Dark | ![](screenshots/live-dark.webp) | ![](screenshots/review-dark.webp) | ![](screenshots/dialog-dark.webp) | ![](screenshots/sheet-dark.webp) | ![](screenshots/snackbar-dark.webp) |
+
+**Tokens**
+
+| | Controls | Colors | Type | Showcase home |
 |---|---|---|---|---|
-| Light | ![](screenshots/list-light.png) | ![](screenshots/settings-light.png) | ![](screenshots/review-light.png) | ![](screenshots/controls-light.png) |
-| Dark | ![](screenshots/list-dark.png) | ![](screenshots/settings-dark.png) | ![](screenshots/review-dark.png) | ![](screenshots/controls-dark.png) |
+| Light | ![](screenshots/controls-light.webp) | ![](screenshots/colors-light.webp) | ![](screenshots/type-light.webp) | ![](screenshots/catalog-light.webp) |
+| Dark | ![](screenshots/controls-dark.webp) | ![](screenshots/colors-dark.webp) | ![](screenshots/type-dark.webp) | ![](screenshots/catalog-dark.webp) |
 
 The showcase app that hosts them (`.github/ci-host/showcase`) is also a quick way to browse Linen on a phone: CI uploads its APK as the `showcase-apk` artifact.
 
@@ -55,16 +71,26 @@ Then wrap `setContent` in `LinenTheme { … }` and delete the app's old `Theme.k
 
 ## Examples
 
-[`src/debug/java/com/walsoup/linen/examples/Examples.kt`](src/debug/java/com/walsoup/linen/examples/Examples.kt) has four reference screens built only from Linen, each with light and dark previews:
+[`src/debug/java/com/walsoup/linen/examples/`](src/debug/java/com/walsoup/linen/examples/) has fourteen reference screens built only from Linen, each with light and dark previews:
 
-| Example | Shows |
-|---|---|
-| `ListScreenExample` | Page header, grouped `TrackRow` list, `RecordDock` and `TextTabs` in the thumb zone |
-| `SettingsScreenExample` | Sections of `SwitchLine` and `SettingLine`, a warning row, a `Pill` group |
-| `ReviewSheetExample` | Bottom sheet with a `monoHero` timer, `Waveform` with progress, Ghost / Tonal / Primary buttons |
-| `ControlsExample` | Every `ActionButton` style, a disabled button, `EmptyState` |
+| File | Example | Shows |
+|---|---|---|
+| `Examples.kt` | `ListScreenExample` | Page header, grouped `TrackRow` list, `RecordDock` and `TextTabs` in the thumb zone |
+| | `SettingsScreenExample` | Sections of `SwitchLine` and `SettingLine`, a warning row, a `Pill` group |
+| | `ReviewSheetExample` | Bottom sheet over the list: `monoHero` timer, `Waveform` with progress, Ghost / Tonal / Primary buttons |
+| | `ControlsExample` | Every `ActionButton` style, a disabled button, `EmptyState` |
+| `RecordingExamples.kt` | `LiveRecordingExample` | Terracotta status, hero timer, live `Waveform`, Pause and Stop in the thumb zone |
+| | `NoteDetailExample` | `TopBar` with actions, headline, player row, read-only `SettingLine` facts |
+| `FlowExamples.kt` | `OnboardingExample` | Wordmark, numbered steps, one primary action and a Ghost way out |
+| | `SearchExample` | `LinenTextField`, filter `Pill`s, results as `TrackRow`s |
+| | `EditorExample` | Labelled `LinenTextField`s, option rows, Cancel and Save pinned at the bottom |
+| `OverlayExamples.kt` | `ConfirmDialogExample` | Destructive `ConfirmDialog` over the list |
+| | `PickerSheetExample` | Bottom sheet with a handle, `SwitchLine`s and Done |
+| | `SnackbarExample` | `LinenSnackbar` with Undo, just above the dock |
+| `TokenExamples.kt` | `ColorsExample` | Every color role and its value in the current theme |
+| | `TypeExample` | The type scale |
 
-They live in the debug source set: they compile in debug builds, so they break loudly if the API changes, and they never ship in a release APK. Open the file in Android Studio to see the previews.
+They live in the debug source set: they compile in debug builds, so they break loudly if the API changes, and they never ship in a release APK. Open a file in Android Studio to see the previews.
 
 ## Setting up a screen
 
@@ -159,6 +185,7 @@ The same values live in [`tokens.json`](tokens.json) for non-Android ports such 
 | Component | What it is |
 |---|---|
 | `PageHeader(overline, title, lede?)` | Overline, wordmark, optional lede and a closing hairline. The top of every main screen. |
+| `TopBar(onBack, title?, actions)` | Back button, optional title and trailing actions. The top of secondary screens. |
 | `Wordmark(text)` | Display title ending in a green period. |
 | `SectionTitle`, `GroupLabel` | Section heading; small uppercase label above a group of rows. |
 | `Hairline()` | The 1dp divider. |
@@ -173,6 +200,9 @@ The same values live in [`tokens.json`](tokens.json) for non-Android ports such 
 | `RecordDock(elapsedMs, level, isRecording, onRecord, label, icon?)` | Thumb-zone recording capsule. Pass lambdas so only the timer and meter redraw. |
 | `LevelMeter(level, active)` | The dock's vertical bar meter, usable alone. |
 | `Waveform(levels, progress, alignEnd)` | 3dp-bar waveform for playback or live input. |
+| `LinenTextField(value, onValueChange, label?, placeholder?, singleLine, minLines)` | Outlined field on white; the border turns primary while focused. |
+| `ConfirmDialog(title, text, confirmLabel, onConfirm, onDismiss, destructive)` | Yes/no dialog. `destructive` makes the confirm button terracotta. |
+| `LinenSnackbar(message, actionLabel?, onAction)` | Short confirmation above the thumb zone, with one optional action. |
 | `EmptyState(text)` | One line saying what's missing and how to fill it. |
 | `formatClock(ms)` | `mm:ss`. |
 
@@ -201,7 +231,8 @@ RecordDock(
 | `Lines.kt` | Setting rows, switch rows, track rows |
 | `Controls.kt` | Buttons, icon buttons, pills, text tabs |
 | `Audio.kt` | Record dock, level meter, waveform, `formatClock` |
-| `examples/Examples.kt` | Reference screens with light and dark previews (debug only) |
+| `Overlays.kt` | Confirm dialog, snackbar |
+| `examples/` | Fourteen reference screens with light and dark previews (debug only) |
 | `tokens.json` | The same values for non-Compose ports |
 | `AGENTS.md` | The setup steps and rules your agent follows |
 | `.github/` | CI: builds the library and examples on every push, inside a minimal host project (`ci-host/`) |

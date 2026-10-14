@@ -25,6 +25,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -109,6 +111,46 @@ fun RoundIconButton(
     ) {
         Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(size * 0.45f))
     }
+}
+
+/** Outlined text field on a white surface; the border turns primary while focused. */
+@Composable
+fun LinenTextField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    placeholder: String? = null,
+    singleLine: Boolean = true,
+    minLines: Int = 1,
+) {
+    val c = Linen.colors
+    val labelSlot: (@Composable () -> Unit)? =
+        if (label == null) null else { { Text(label, style = Linen.type.bodySecondary) } }
+    val placeholderSlot: (@Composable () -> Unit)? =
+        if (placeholder == null) null else { { Text(placeholder, style = Linen.type.body, color = c.muted) } }
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        label = labelSlot,
+        placeholder = placeholderSlot,
+        singleLine = singleLine,
+        minLines = minLines,
+        textStyle = Linen.type.body,
+        shape = RoundedCornerShape(LinenDimens.CardRadius),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = c.text,
+            unfocusedTextColor = c.text,
+            focusedContainerColor = c.surface,
+            unfocusedContainerColor = c.surface,
+            focusedBorderColor = c.primary,
+            unfocusedBorderColor = c.hairline,
+            focusedLabelColor = c.primary,
+            unfocusedLabelColor = c.textSecondary,
+            cursorColor = c.primary,
+        ),
+    )
 }
 
 /** Selectable chip for picking one option from a short set. */

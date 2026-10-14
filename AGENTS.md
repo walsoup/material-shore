@@ -18,7 +18,7 @@ Done when `./gradlew :app:compileDebugKotlin` passes and no file under `app/` de
 
 - Read colors from `Linen.colors`, type from `Linen.type`, spacing and radii from `LinenDimens`. Hex values and raw `dp` radii in screen code mean a token is missing: add it to Linen instead.
 - `LinenPalette` holds raw light-mode colors for code that runs outside a `LinenTheme` (notifications, Views, window overlays).
-- For a new screen, start from the closest reference in `src/debug/java/com/walsoup/linen/examples/Examples.kt` (list screen, settings, review sheet, controls).
+- For a new screen, start from the closest reference in `src/debug/java/com/walsoup/linen/examples/`: list, detail, settings, search, editor, onboarding, live recording, review sheet, confirm dialog, picker sheet, snackbar. `README.md` has screenshots of each.
 - Reach for a Linen component first, then a stock Material 3 component (it's already themed by `LinenTheme`), and only then a custom one.
 - Change the system here, not in an app's screens. When a token changes, update `tokens.json` and the tables in `README.md` in the same edit.
 
@@ -55,6 +55,7 @@ The look is **flat** and **calm**: solid surfaces, 1dp hairlines between section
 | Need | Use |
 |---|---|
 | Top of a main screen | `PageHeader(overline, title, lede?)` (overline is usually today's date) |
+| Top of a secondary screen | `TopBar(onBack, title?) { actions }` |
 | Section heading / label above a group of rows | `SectionTitle` / `GroupLabel` |
 | Divider | `Hairline()` |
 | Settings row with a value or navigation | `SettingLine(label, value?, subtitle?, emphasis, warning, onClick?)` |
@@ -66,6 +67,9 @@ The look is **flat** and **calm**: solid surfaces, 1dp hairlines between section
 | Pick one of a few options | `Pill(text, selected, onClick)` in a row |
 | Recording controls | `RecordDock(elapsedMs = { ms }, level = { lvl }, isRecording, onRecord, label, icon)`; pass lambdas so only the timer and meter redraw |
 | Audio level / waveform | `LevelMeter(level, active)` / `Waveform(levels, progress, alignEnd)` |
+| Text input | `LinenTextField(value, onValueChange, label?, placeholder?)` |
+| Confirm or destroy | `ConfirmDialog(title, text, confirmLabel, onConfirm, onDismiss, destructive)`; `text` says what will be lost |
+| Brief confirmation | `LinenSnackbar(message, actionLabel?, onAction)` placed just above the dock or bottom actions |
 | Nothing to show | `EmptyState(text)`, one line saying what's missing and how to fill it |
 | Clock text | `formatClock(ms)` gives `mm:ss` |
 

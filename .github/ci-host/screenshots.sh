@@ -22,7 +22,7 @@ demo notifications -e visible false
 for mode in light dark; do
   if [ "$mode" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   sleep 2
-  for screen in catalog list settings review controls; do
+  for screen in catalog list detail settings search editor onboarding live review dialog sheet snackbar controls colors type; do
     adb shell am force-stop "$PKG"
     adb shell am start -W -n "$PKG/.MainActivity" -e screen "$screen" > /dev/null
     sleep 3

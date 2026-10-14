@@ -59,6 +59,11 @@ jobs:
           arch: x86_64
           script: bash .github/ci-host/screenshots.sh
 
+      - name: Convert to WebP
+        run: |
+          sudo apt-get install -y -qq webp > /dev/null
+          for f in screenshots/*.png; do cwebp -quiet -q 88 "$f" -o "${f%.png}.webp" && rm "$f"; done
+
       - uses: actions/upload-artifact@v5
         with:
           name: screenshots
@@ -69,5 +74,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add screenshots
+          git add -A screenshots
           git diff --cached --quiet || { git commit -m "Update screenshots [skip ci]" && git push; }

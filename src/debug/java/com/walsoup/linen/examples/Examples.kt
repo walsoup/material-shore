@@ -52,7 +52,7 @@ import com.walsoup.linen.formatClock
 // Reference screens built only from Linen. They compile in debug builds so they stay
 // correct; open this file in Android Studio to see each one in light and dark.
 
-private val sampleLevels = List(120) { i -> (0.15f + 0.75f * kotlin.math.abs(kotlin.math.sin(i * 0.37f))) * (0.6f + 0.4f * ((i * 7) % 5) / 4f) }
+internal val sampleLevels = List(120) { i -> (0.15f + 0.75f * kotlin.math.abs(kotlin.math.sin(i * 0.37f))) * (0.6f + 0.4f * ((i * 7) % 5) / 4f) }
 
 /** Main screen: header, grouped list, bottom tabs and the record dock in the thumb zone. */
 @Composable
@@ -169,7 +169,7 @@ fun ControlsExample() {
 }
 
 @Composable
-private fun Example(dark: Boolean, content: @Composable () -> Unit) {
+internal fun Example(dark: Boolean, content: @Composable () -> Unit) {
     LinenTheme(darkTheme = dark) { content() }
 }
 
