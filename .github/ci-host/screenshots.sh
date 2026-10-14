@@ -12,12 +12,14 @@ adb shell wm size 720x1560
 adb shell wm density 320
 
 demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" > /dev/null; }
+freeze_status_bar() {
+  demo enter
+  demo clock -e hhmm 0900
+  demo battery -e level 100 -e plugged false
+  demo network -e wifi show -e level 4 -e mobile hide
+  demo notifications -e visible false
+}
 adb shell settings put global sysui_demo_allowed 1
-demo enter
-demo clock -e hhmm 0900
-demo battery -e level 100 -e plugged false
-demo network -e wifi show -e level 4 -e mobile hide
-demo notifications -e visible false
 
 for mode in light dark; do
   if [ "$mode" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
@@ -25,6 +27,7 @@ for mode in light dark; do
   for screen in catalog list detail settings search editor onboarding live review dialog sheet snackbar controls colors type; do
     adb shell am force-stop "$PKG"
     adb shell am start -W -n "$PKG/.MainActivity" -e screen "$screen" > /dev/null
+    freeze_status_bar
     sleep 3
     adb exec-out screencap -p > "$OUT/$screen-$mode.png"
     echo "captured $screen-$mode"
