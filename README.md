@@ -4,6 +4,17 @@ The design system behind Ditto, as a folder you copy into any Android project. I
 
 Package `com.walsoup.linen`, MIT license.
 
+## Screens
+
+The [examples](#examples) as rendered on an emulator. CI captures them again on every push to `main`.
+
+| | List | Settings | Review sheet | Controls |
+|---|---|---|---|---|
+| Light | ![](screenshots/list-light.png) | ![](screenshots/settings-light.png) | ![](screenshots/review-light.png) | ![](screenshots/controls-light.png) |
+| Dark | ![](screenshots/list-dark.png) | ![](screenshots/settings-dark.png) | ![](screenshots/review-dark.png) | ![](screenshots/controls-dark.png) |
+
+The showcase app that hosts them (`.github/ci-host/showcase`) is also a quick way to browse Linen on a phone: CI uploads its APK as the `showcase-apk` artifact.
+
 ## The rules
 
 These matter more than the code. If a screen breaks one, it isn't Linen.

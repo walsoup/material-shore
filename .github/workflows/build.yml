@@ -21,6 +21,53 @@ jobs:
         with:
           gradle-version: "9.1.0"
 
-      - name: Compile library and examples, assemble AARs
+      - name: Compile library and examples, assemble AARs and the showcase app
         working-directory: .github/ci-host
-        run: gradle --no-daemon :design:compileDebugKotlin :design:assemble
+        run: gradle --no-daemon :design:compileDebugKotlin :design:assemble :showcase:assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: showcase-apk
+          path: .github/ci-host/showcase/build/outputs/apk/debug/showcase-debug.apk
+
+  screenshots:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: showcase-apk
+          path: .github/ci-host/showcase/build/outputs/apk/debug
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Capture screens on an emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          script: bash .github/ci-host/screenshots.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: screenshots/
+
+      - name: Commit screenshots
+        if: github.ref == 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add screenshots
+          git diff --cached --quiet || { git commit -m "Update screenshots [skip ci]" && git push; }
