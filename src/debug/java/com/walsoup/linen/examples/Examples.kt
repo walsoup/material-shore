@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -115,15 +116,19 @@ fun SettingsScreenExample() {
     }
 }
 
-/** Review sheet: big mono timer, waveform with playback progress, one primary action. */
+/** Review sheet over the list: big mono timer, waveform with playback progress, one primary action. */
 @Composable
 fun ReviewSheetExample() {
     val c = Linen.colors
-    Box(Modifier.fillMaxSize().background(c.scrim), contentAlignment = Alignment.BottomCenter) {
+    Box(Modifier.fillMaxSize()) {
+        ListScreenExample()
+        Box(Modifier.fillMaxSize().background(c.scrim))
         Column(
             Modifier
+                .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .background(c.surface, RoundedCornerShape(topStart = LinenDimens.SheetRadius, topEnd = LinenDimens.SheetRadius))
+                .navigationBarsPadding()
                 .padding(ScreenMargin)
         ) {
             Text("NEW NOTE", style = Linen.type.overline, color = c.textSecondary)

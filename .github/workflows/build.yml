@@ -25,7 +25,7 @@ jobs:
         working-directory: .github/ci-host
         run: gradle --no-daemon :design:compileDebugKotlin :design:assemble :showcase:assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: showcase-apk
           path: .github/ci-host/showcase/build/outputs/apk/debug/showcase-debug.apk
@@ -40,7 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v5
         with:
           name: showcase-apk
           path: .github/ci-host/showcase/build/outputs/apk/debug
@@ -59,7 +59,7 @@ jobs:
           arch: x86_64
           script: bash .github/ci-host/screenshots.sh
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: screenshots
           path: screenshots/
