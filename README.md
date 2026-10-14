@@ -193,6 +193,7 @@ RecordDock(
 | `examples/Examples.kt` | Reference screens with light and dark previews (debug only) |
 | `tokens.json` | The same values for non-Compose ports |
 | `AGENTS.md` | The setup steps and rules your agent follows |
+| `.github/` | CI: builds the library and examples on every push, inside a minimal host project (`ci-host/`) |
 
 ## Changing Linen
 
