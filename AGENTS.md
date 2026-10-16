@@ -1,6 +1,6 @@
 # Linen design system
 
-This folder is a drop-in Android library (`com.walsoup.linen`) holding walsoup's design system for Jetpack Compose: tokens, a theme and components. Every screen in a host app is built from it. Values live in code (`src/main/java/com/walsoup/linen/`) and in `tokens.json` for non-Compose ports.
+This folder is a drop-in Android library (`com.walsoup.linen`) holding the Linen design system for Jetpack Compose: tokens, a theme and components. Every screen in a host app is built from it. Values live in code (`src/main/java/com/walsoup/linen/`) and in `tokens.json` for non-Compose ports.
 
 ## Wiring it into a project
 
