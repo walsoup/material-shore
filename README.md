@@ -2,7 +2,7 @@
 
 The design system behind Ditto, as a folder you copy into any Android project. It's Jetpack Compose on top of Material 3: Linen sets the colors, type and shapes, and adds the components Material doesn't have (setting rows, numbered track rows, text tabs, the recording dock, waveforms).
 
-Package `com.walsoup.linen`, MIT license.
+Package `com.walsoup.linen`, all rights reserved.
 
 ## Screens
 
