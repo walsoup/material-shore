@@ -21,15 +21,41 @@ freeze_status_bar() {
 }
 adb shell settings put global sysui_demo_allowed 1
 
+# screen id, then the dialect used for that shot. "catalog" is the index, not a screen id.
+shots=(
+  "catalog botanical"
+  "compare botanical"
+  "list botanical"
+  "detail hanko"
+  "settings graphite"
+  "search ochre"
+  "editor botanical"
+  "onboarding hanko"
+  "dialog graphite"
+  "sheet ochre"
+  "snackbar hanko"
+  "live botanical"
+  "review botanical"
+  "telemetry graphite"
+  "hub hanko"
+  "resources ochre"
+  "lab botanical"
+  "controls ochre"
+  "colors botanical"
+  "type graphite"
+)
+
 for mode in light dark; do
   if [ "$mode" = dark ]; then adb shell cmd uimode night yes; else adb shell cmd uimode night no; fi
   sleep 2
-  for screen in catalog list detail settings search editor onboarding live review dialog sheet snackbar controls colors type; do
+  for shot in "${shots[@]}"; do
+    screen=${shot%% *}
+    dialect=${shot##* }
     adb shell am force-stop "$PKG"
-    adb shell am start -W -n "$PKG/.MainActivity" -e screen "$screen" > /dev/null
+    adb shell am start -W -n "$PKG/.MainActivity" -e screen "$screen" -e dialect "$dialect" -e capture 1 > /dev/null
     freeze_status_bar
     sleep 3
     adb exec-out screencap -p > "$OUT/$screen-$mode.png"
-    echo "captured $screen-$mode"
+    echo "captured $screen-$mode ($dialect)"
   done
 done

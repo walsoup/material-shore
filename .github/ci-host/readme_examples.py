@@ -4,7 +4,10 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "src/debug/java/com/walsoup/linen/examples"
+SRC_DIRS = [
+    ROOT / "src/debug/java/com/walsoup/linen/examples",
+    ROOT / ".github/ci-host/showcase/src/main/java/com/walsoup/linen/showcase",
+]
 README = ROOT / "README.md"
 START, END = "<!-- examples:start -->", "<!-- examples:end -->"
 
@@ -16,15 +19,20 @@ GROUPS = [
         ("search", "Search", "SearchExample"),
         ("editor", "Editor", "EditorExample"),
         ("onboarding", "Onboarding", "OnboardingExample"),
-    ]),
-    ("Recording", [
-        ("live", "Live recording", "LiveRecordingExample"),
-        ("review", "Review sheet", "ReviewSheetExample"),
-    ]),
-    ("Overlays", [
         ("dialog", "Confirm dialog", "ConfirmDialogExample"),
         ("sheet", "Picker sheet", "PickerSheetExample"),
         ("snackbar", "Snackbar", "SnackbarExample"),
+    ]),
+    ("Audio pack", [
+        ("live", "Live recording", "LiveRecordingExample"),
+        ("review", "Review sheet", "ReviewSheetExample"),
+    ]),
+    ("Studies", [
+        ("compare", "Dialect comparison", "DialectComparisonScreen"),
+        ("telemetry", "Telemetry", "TelemetryDashboardScreen"),
+        ("hub", "Control hub", "ControlHubScreen"),
+        ("resources", "Resources", "ResourceManagerScreen"),
+        ("lab", "Controls lab", "ControlsSheetLabScreen"),
     ]),
     ("Tokens", [
         ("controls", "Controls", "ControlsExample"),
@@ -35,7 +43,10 @@ GROUPS = [
 
 
 def find_example(name):
-    for path in sorted(SRC.glob("*.kt")):
+    paths = []
+    for src in SRC_DIRS:
+        paths.extend(sorted(src.glob("*.kt")))
+    for path in paths:
         text = path.read_text()
         m = re.search(r"(?:/\*\*((?:(?!\*/).)*)\*/\s*)?(@Composable\s+fun " + name + r"\(\))", text, re.S)
         if not m:
@@ -65,8 +76,9 @@ def render():
                 f'<img src="screenshots/{shot}-light.webp" width="250" alt="{title}, light"> '
                 f'<img src="screenshots/{shot}-dark.webp" width="250" alt="{title}, dark">\n'
             )
+            href = path.as_posix()
             out.append(
-                f"<details><summary><code>{fn}()</code> in <a href=\"{path}#L{line}\">{path.name}</a></summary>\n\n"
+                f"<details><summary><code>{fn}()</code> in <a href=\"{href}#L{line}\">{path.name}</a></summary>\n\n"
                 f"```kotlin\n{code}\n```\n\n</details>\n"
             )
     return "\n".join(out)
@@ -75,4 +87,4 @@ def render():
 readme = README.read_text()
 before, rest = readme.split(START, 1)
 _, after = rest.split(END, 1)
-README.write_text(f"{before}{START}\n\n{render()}\n{END}{after}")
+README.write_text(f"{before}{START}\n\n{render()}\n{END}{after}", newline="\n")
