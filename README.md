@@ -1,6 +1,6 @@
 # Linen
 
-Familial UI foundation for Walsoup apps. Jetpack Compose, package `com.walsoup.linen`, all rights reserved.
+Familial UI foundation for sibling apps. Jetpack Compose, package `com.walsoup.linen`, all rights reserved.
 
 Apps that use it are siblings. They share flat surfaces, hairlines, a 60-30-10 split, monospace numbers, and a thumb-zone action. They do not share a palette, a wordmark, or a main screen. Ditto, Serifu, and EasyPan already diverge on purpose. Copying a showcase screen into the next app is the failure this library is built to prevent.
 
@@ -1117,4 +1117,4 @@ No host mark belongs in any of these. No セ, no crossed arrows, no recorder chr
 
 ## Changing Linen
 
-Edit the system in [walsoup/linen](https://github.com/walsoup/linen), then copy this folder over a host's `:linen` or `:design` module. That copy must not replace the host's dialect, `DIALECT.md`, or hero UI. When a role or a dimens changes, update `tokens.json` in the same commit, and the GTK stylesheet on `desktop` if a role it binds has moved.
+Edit the system in [linen](https://github.com/walsoup/linen), then copy this folder over a host's `:linen` or `:design` module. That copy must not replace the host's dialect, `DIALECT.md`, or hero UI. When a role or a dimens changes, update `tokens.json` in the same commit, and the GTK stylesheet on `desktop` if a role it binds has moved.

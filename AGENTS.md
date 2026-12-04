@@ -1,6 +1,6 @@
 # Linen
 
-Linen is the familial UI foundation for Walsoup apps (`com.walsoup.linen`). Siblings share structural DNA. They do not share a skin.
+Linen is the familial UI foundation for sibling apps (`com.walsoup.linen`). Siblings share structural DNA. They do not share a skin.
 
 Ditto, Serifu, and EasyPan already prove the point: same bones, different dialects. A screen that still looks like Ditto after you swap the app name is a failed use of this folder.
 
