@@ -10,16 +10,24 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.dp
+import kotlin.jvm.JvmSynthetic
 
 private fun linenMissing(name: String): Nothing = throw IllegalStateException(
     "Linen.$name was read outside LinenTheme. Pass an explicit LinenDialect. " +
         "There is no default skin, and a missing theme must not fall back to another app's palette.",
 )
 
-val LocalLinenDialect = staticCompositionLocalOf<LinenDialect> { linenMissing("dialect") }
-val LocalLinenColors = staticCompositionLocalOf<LinenColorScheme> { linenMissing("colors") }
-val LocalLinenType = staticCompositionLocalOf<LinenTypography> { linenMissing("type") }
-val LocalLinenShapes = staticCompositionLocalOf<LinenShapes> { linenMissing("shapes") }
+@get:JvmSynthetic
+internal val LocalLinenDialect = staticCompositionLocalOf<LinenDialect> { linenMissing("dialect") }
+
+@get:JvmSynthetic
+internal val LocalLinenColors = staticCompositionLocalOf<LinenColorScheme> { linenMissing("colors") }
+
+@get:JvmSynthetic
+internal val LocalLinenType = staticCompositionLocalOf<LinenTypography> { linenMissing("type") }
+
+@get:JvmSynthetic
+internal val LocalLinenShapes = staticCompositionLocalOf<LinenShapes> { linenMissing("shapes") }
 
 /**
  * Tokens inside [LinenTheme]. [dimens] is the shared rhythm and does not require a theme.

@@ -1,5 +1,6 @@
 package com.walsoup.linen
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -10,6 +11,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -32,6 +34,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -74,13 +77,13 @@ fun ConfirmDialog(
     )
 }
 
-/** Short confirmation above the thumb zone. One optional action. */
+/** Short confirmation above the thumb zone. The action shows when [actionLabel] and [onAction] are both set. */
 @Composable
 fun LinenSnackbar(
     message: String,
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
-    onAction: () -> Unit = {},
+    onAction: (() -> Unit)? = null,
 ) {
     val c = Linen.colors
     Row(
@@ -100,11 +103,11 @@ fun LinenSnackbar(
                 .weight(1f)
                 .padding(vertical = 12.dp),
         )
-        if (actionLabel != null) {
+        if (actionLabel != null && onAction != null) {
             Text(
                 text = actionLabel,
                 style = Linen.type.label,
-                color = c.accentMuted,
+                color = c.ground,
                 maxLines = 1,
                 modifier = Modifier
                     .clip(RoundedCornerShape(Linen.shapes.small))
@@ -215,7 +218,7 @@ fun LinenProgress(
 
 /**
  * Flat bottom sheet: scrim, hairline handle, surface, no elevation.
- * Tapping the scrim calls [onDismiss].
+ * Tapping the scrim or system Back calls [onDismiss].
  */
 @Composable
 fun LinenSheet(
@@ -227,12 +230,17 @@ fun LinenSheet(
 ) {
     val c = Linen.colors
     val shape = RoundedCornerShape(topStart = Linen.shapes.large, topEnd = Linen.shapes.large)
+    BackHandler(onBack = onDismiss)
     Box(Modifier.fillMaxSize()) {
         Box(
             Modifier
                 .fillMaxSize()
                 .background(c.scrim)
-                .clickable(onClick = onDismiss)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDismiss,
+                )
         )
         Column(
             modifier

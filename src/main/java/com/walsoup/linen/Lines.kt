@@ -2,6 +2,7 @@ package com.walsoup.linen
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -22,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,14 +33,26 @@ internal fun LineScaffold(
     onClick: (() -> Unit)?,
     showHairline: Boolean,
     role: Role? = null,
+    checked: Boolean? = null,
+    onCheckedChange: ((Boolean) -> Unit)? = null,
     content: @Composable RowScope.() -> Unit,
 ) {
+    val interaction = when {
+        onCheckedChange != null ->
+            Modifier.toggleable(
+                value = checked == true,
+                role = role ?: Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+        onClick != null -> Modifier.clickable(role = role, onClick = onClick)
+        else -> Modifier
+    }
     Column {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = LinenDimens.RowMinHeight)
-                .then(if (onClick != null) Modifier.clickable(role = role, onClick = onClick) else Modifier)
+                .then(interaction)
                 .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
@@ -106,7 +120,7 @@ fun SettingLine(
     }
 }
 
-/** Settings row with a switch. The whole row toggles. */
+/** Settings row with a switch. The whole row toggles, and it is the only switch announced. */
 @Composable
 fun SwitchLine(
     label: String,
@@ -115,19 +129,34 @@ fun SwitchLine(
     subtitle: String? = null,
     showHairline: Boolean = true,
 ) {
-    LineScaffold({ onCheckedChange(!checked) }, showHairline, Role.Switch) {
+    LineScaffold(
+        onClick = null,
+        showHairline = showHairline,
+        role = Role.Switch,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+    ) {
         LineLabel(label, subtitle, Modifier.weight(1f))
         Spacer(Modifier.width(12.dp))
-        LinenSwitch(checked = checked, onCheckedChange = onCheckedChange)
+        LinenSwitch(
+            checked = checked,
+            onCheckedChange = null,
+            modifier = Modifier.clearAndSetSemantics {},
+        )
     }
 }
 
 @Composable
-fun LinenSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?) {
+fun LinenSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
     val c = Linen.colors
     Switch(
         checked = checked,
         onCheckedChange = onCheckedChange,
+        modifier = modifier,
         colors = SwitchDefaults.colors(
             checkedThumbColor = c.onAccent,
             checkedTrackColor = c.accent,
@@ -176,8 +205,13 @@ fun FactRow(
                 style = Linen.type.monoSmall,
                 color = c.ink,
                 maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End,
-                modifier = Modifier.padding(start = 12.dp).widthIn(max = 160.dp),
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .padding(start = 12.dp)
+                    .widthIn(max = 160.dp),
             )
         }
     }

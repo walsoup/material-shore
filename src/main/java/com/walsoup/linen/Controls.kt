@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -212,7 +214,7 @@ fun Pill(
             .clip(shape)
             .background(bg)
             .border(LinenDimens.Hairline, borderColor, shape)
-            .clickable(role = Role.RadioButton, onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -347,39 +349,51 @@ fun <T> TextTabs(
     modifier: Modifier = Modifier,
 ) {
     val c = Linen.colors
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(LinenDimens.TouchTarget),
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        tabs.forEach { tab ->
-            val isSelected = tab == selected
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(Linen.shapes.small))
-                    .clickable(role = Role.Tab) { onSelect(tab) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp),
-            ) {
-                Text(
-                    text = label(tab),
-                    style = if (isSelected) Linen.type.label else Linen.type.bodySecondary,
-                    color = if (isSelected) c.ink else c.inkSubtle,
-                )
-                Spacer(Modifier.height(4.dp))
-                Box(
-                    Modifier
-                        .width(22.dp)
-                        .height(2.dp)
-                        .clip(RoundedCornerShape(1.dp))
-                        .background(if (isSelected) c.accent else Color.Transparent)
-                )
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .horizontalScroll(rememberScrollState())
+                .widthIn(min = maxWidth)
+                .height(LinenDimens.TouchTarget),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabs.forEach { tab ->
+                val isSelected = tab == selected
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(Linen.shapes.small))
+                        .selectable(selected = isSelected, role = Role.Tab) { onSelect(tab) }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                ) {
+                    Text(
+                        text = label(tab),
+                        style = if (isSelected) Linen.type.label else Linen.type.bodySecondary,
+                        color = if (isSelected) c.ink else c.inkSubtle,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Box(
+                        Modifier
+                            .width(22.dp)
+                            .height(2.dp)
+                            .clip(RoundedCornerShape(1.dp))
+                            .background(if (isSelected) c.accent else Color.Transparent)
+                    )
+                }
             }
         }
     }
 }
+
+/**
+ * Slider position inside [valueRange]. A non-finite [value] uses the start of the range,
+ * because [Float.NaN] does not clamp.
+ */
+internal fun sanitizeSliderValue(
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+): Float = if (value.isFinite()) value.coerceIn(valueRange) else valueRange.start
 
 /**
  * Flat slider. [valueText] is the tabular readout; pass the formatted number, not a raw float.
@@ -394,25 +408,30 @@ fun LinenSlider(
     valueText: String? = null,
     valueRange: ClosedFloatingPointRange<Float> = 0f..1f,
     steps: Int = 0,
+    enabled: Boolean = true,
 ) {
     val c = Linen.colors
+    val sliderValue = sanitizeSliderValue(value, valueRange)
+    val labelColor = if (enabled) c.ink else c.inkSubtle
+    val valueColor = if (enabled) c.inkMuted else c.inkSubtle
     Column(modifier.fillMaxWidth()) {
         if (label != null || valueText != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (label != null) {
-                    Text(label, style = Linen.type.body, color = c.ink, modifier = Modifier.weight(1f))
+                    Text(label, style = Linen.type.body, color = labelColor, modifier = Modifier.weight(1f))
                 } else {
                     Spacer(Modifier.weight(1f))
                 }
                 if (valueText != null) {
-                    Text(valueText, style = Linen.type.monoSmall, color = c.inkMuted)
+                    Text(valueText, style = Linen.type.monoSmall, color = valueColor)
                 }
             }
         }
         Slider(
-            value = value,
+            value = sliderValue,
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth().heightIn(min = LinenDimens.TouchTarget),
+            enabled = enabled,
             valueRange = valueRange,
             steps = steps,
             colors = SliderDefaults.colors(
@@ -421,6 +440,11 @@ fun LinenSlider(
                 inactiveTrackColor = c.hairline,
                 activeTickColor = c.onAccent,
                 inactiveTickColor = c.inkSubtle,
+                disabledThumbColor = c.inkSubtle,
+                disabledActiveTrackColor = c.inkSubtle,
+                disabledInactiveTrackColor = c.hairline,
+                disabledActiveTickColor = c.inkSubtle,
+                disabledInactiveTickColor = c.hairline,
             ),
         )
     }

@@ -19,6 +19,10 @@ android {
   buildFeatures {
     compose = true
   }
+
+  testOptions {
+    unitTests.isReturnDefaultValues = true
+  }
 }
 
 kotlin {
@@ -34,8 +38,10 @@ dependencies {
   api("androidx.compose.ui:ui")
   api("androidx.compose.material3:material3")
   implementation("androidx.compose.material:material-icons-core")
+  implementation("androidx.activity:activity-compose:1.13.0")
   debugImplementation("androidx.compose.ui:ui-tooling-preview")
   debugImplementation("androidx.compose.ui:ui-tooling")
+  testImplementation("org.jetbrains.kotlin:kotlin-test-junit:2.3.20")
 
   constraints {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")

@@ -473,6 +473,7 @@ fun SnackbarExample() {
         LinenSnackbar(
             message = "Entry copied.",
             actionLabel = "Undo",
+            onAction = {},
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .padding(horizontal = 14.dp)

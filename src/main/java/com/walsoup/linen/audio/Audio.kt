@@ -129,11 +129,7 @@ fun RecordDock(
                     .background(if (isRecording) c.danger else c.hairline)
             )
             Spacer(Modifier.width(9.dp))
-            Text(
-                if (isRecording) formatClock(elapsedMs()) else "00:00",
-                style = Linen.type.monoDock,
-                color = c.ink,
-            )
+            DockClock(elapsedMs = elapsedMs, isRecording = isRecording)
         }
         LevelMeter(level, isRecording)
         RecordButton(
@@ -143,6 +139,15 @@ fun RecordDock(
             icon = icon,
         )
     }
+}
+
+@Composable
+private fun DockClock(elapsedMs: () -> Long, isRecording: Boolean) {
+    Text(
+        text = if (isRecording) formatClock(elapsedMs()) else "00:00",
+        style = Linen.type.monoDock,
+        color = Linen.colors.ink,
+    )
 }
 
 /** Vertical bars driven by a 0..1 input level, tallest in the middle. */

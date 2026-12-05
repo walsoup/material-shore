@@ -37,6 +37,23 @@ data class MetricReading(
 )
 
 /**
+ * Column weights for [cellCount] readings, row by row.
+ * [columns] below 1 is treated as 1. The last cell of a short row takes the leftover columns,
+ * so one trailing cell spans the row.
+ */
+internal fun metricGridSpans(cellCount: Int, columns: Int): List<List<Float>> {
+    val cols = columns.coerceAtLeast(1)
+    if (cellCount <= 0) return emptyList()
+    val rowCount = (cellCount + cols - 1) / cols
+    return List(rowCount) { row ->
+        val count = minOf(cols, cellCount - row * cols)
+        List(count) { index ->
+            if (index == count - 1) (cols - index).toFloat() else 1f
+        }
+    }
+}
+
+/**
  * Hairline-divided metric matrix. No card per stat.
  * [columns] is usually 2. A last odd cell spans the row.
  */
@@ -49,6 +66,7 @@ fun MetricGrid(
     val c = Linen.colors
     val shape = RoundedCornerShape(Linen.shapes.medium)
     val cols = columns.coerceAtLeast(1)
+    val spans = metricGridSpans(metrics.size, cols)
     Column(
         modifier
             .fillMaxWidth()
@@ -56,16 +74,17 @@ fun MetricGrid(
             .background(c.surface)
             .border(LinenDimens.Hairline, c.hairline, shape),
     ) {
-        metrics.chunked(cols).forEachIndexed { rowIndex, row ->
+        spans.forEachIndexed { rowIndex, rowSpans ->
             if (rowIndex > 0) {
                 Box(Modifier.fillMaxWidth().height(LinenDimens.Hairline).background(c.hairline))
             }
+            val start = rowIndex * cols
             Row(
                 Modifier
                     .fillMaxWidth()
                     .height(IntrinsicSize.Min),
             ) {
-                row.forEachIndexed { index, metric ->
+                rowSpans.forEachIndexed { index, span ->
                     if (index > 0) {
                         Box(
                             Modifier
@@ -74,16 +93,7 @@ fun MetricGrid(
                                 .background(c.hairline)
                         )
                     }
-                    MetricCell(metric, Modifier.weight(1f))
-                }
-                repeat(cols - row.size) {
-                    Box(
-                        Modifier
-                            .width(LinenDimens.Hairline)
-                            .fillMaxHeight()
-                            .background(c.hairline)
-                    )
-                    Spacer(Modifier.weight(1f))
+                    MetricCell(metrics[start + index], Modifier.weight(span))
                 }
             }
         }

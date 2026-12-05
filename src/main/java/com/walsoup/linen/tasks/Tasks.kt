@@ -26,9 +26,19 @@ import com.walsoup.linen.Linen
 import com.walsoup.linen.LinenProgress
 import com.walsoup.linen.StatusBadge
 
+/** The bar is shown for a determinate download or an indeterminate one. */
+internal fun resourceBarVisible(showProgress: Boolean, indeterminate: Boolean): Boolean =
+    showProgress || indeterminate
+
+/**
+ * Determinate position in 0..1. Indeterminate draws the sliding bar, so the value is null.
+ */
+internal fun resourceBarProgress(progress: Float, indeterminate: Boolean): Float? =
+    if (indeterminate) null else progress.coerceIn(0f, 1f)
+
 /**
  * A downloadable or removable thing: title, badge, mono metadata, optional progress, trailing action.
- * [progress] is 0..1 when [showProgress] is set. [indeterminate] draws the sliding bar instead.
+ * [progress] is 0..1 for a determinate bar. The bar is shown when [showProgress] or [indeterminate] is set.
  */
 @Composable
 fun ResourceRow(
@@ -77,9 +87,9 @@ fun ResourceRow(
                 )
             }
         }
-        if (showProgress) {
+        if (resourceBarVisible(showProgress, indeterminate)) {
             Spacer(Modifier.height(8.dp))
-            LinenProgress(progress = if (indeterminate) null else progress.coerceIn(0f, 1f))
+            LinenProgress(progress = resourceBarProgress(progress, indeterminate))
         }
         if (showHairline) {
             Spacer(Modifier.height(10.dp))

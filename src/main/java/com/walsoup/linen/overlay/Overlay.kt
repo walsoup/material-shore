@@ -52,11 +52,11 @@ data class LinenOverlayPalettes(
 
 /** Both light and dark View palettes, plus the dialect's dp/sp metrics. */
 fun LinenDialect.toOverlayPalette(): LinenOverlayPalettes = LinenOverlayPalettes(
-    light = lightColors.toOverlay(this, dark = false),
-    dark = darkColors.toOverlay(this, dark = true),
+    light = lightColors.toOverlay(this),
+    dark = darkColors.toOverlay(this),
 )
 
-private fun LinenColorScheme.toOverlay(dialect: LinenDialect, dark: Boolean): LinenOverlayPalette {
+private fun LinenColorScheme.toOverlay(dialect: LinenDialect): LinenOverlayPalette {
     val type = dialect.typography
     val shapes = dialect.shapes
     return LinenOverlayPalette(
@@ -76,8 +76,8 @@ private fun LinenColorScheme.toOverlay(dialect: LinenDialect, dark: Boolean): Li
         positive = positive.toArgb(),
         onPositive = onPositive.toArgb(),
         scrim = scrim.toArgb(),
-        accentPressed = accent.darken(0.82f).toArgb(),
-        isDark = dark,
+        accentPressed = accent.accentPressed().toArgb(),
+        isDark = isDark,
         screenMarginDp = LinenDimens.ScreenMargin.value,
         hairlineDp = LinenDimens.Hairline.value,
         touchTargetDp = LinenDimens.TouchTarget.value,
@@ -93,6 +93,9 @@ private fun LinenColorScheme.toOverlay(dialect: LinenDialect, dark: Boolean): Li
         monoSp = type.monoSmall.fontSize.value,
     )
 }
+
+/** Accent mixed toward black, for a pressed View that cannot use ripple. Same scale every call. */
+internal fun Color.accentPressed(): Color = darken(0.82f)
 
 private fun Color.darken(scale: Float) = Color(
     red = red * scale,

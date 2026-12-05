@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.walsoup.linen.BadgeTone
 import com.walsoup.linen.Hairline
@@ -74,14 +75,31 @@ fun KeyValueTable(
     val c = Linen.colors
     Column(modifier.fillMaxWidth()) {
         rows.forEachIndexed { index, (key, value) ->
+            val oneToken = value.none { it.isWhitespace() }
             Row(
                 Modifier
                     .fillMaxWidth()
                     .padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(key, style = Linen.type.body, color = c.inkMuted, modifier = Modifier.weight(1f))
-                Text(value, style = Linen.type.monoSmall, color = c.ink)
+                Text(
+                    key,
+                    style = Linen.type.body,
+                    color = c.inkMuted,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    value,
+                    style = Linen.type.monoSmall,
+                    color = c.ink,
+                    modifier = Modifier.weight(1f).padding(start = 12.dp),
+                    textAlign = TextAlign.End,
+                    softWrap = !oneToken,
+                    maxLines = if (oneToken) 1 else 4,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
             if (index < rows.lastIndex) Hairline()
         }
