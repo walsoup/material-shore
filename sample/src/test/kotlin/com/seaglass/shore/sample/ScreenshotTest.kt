@@ -1,4 +1,4 @@
-package com.material.shore.sample
+package com.seaglass.shore.sample
 
 import android.app.Application
 import androidx.activity.ComponentActivity
@@ -7,7 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.material.shore.ShoreTheme
+import com.seaglass.shore.ShoreTheme
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith

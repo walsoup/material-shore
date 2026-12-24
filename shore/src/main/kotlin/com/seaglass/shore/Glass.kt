@@ -1,4 +1,4 @@
-package com.material.shore
+package com.seaglass.shore
 
 import android.graphics.BitmapShader
 import android.graphics.RenderEffect

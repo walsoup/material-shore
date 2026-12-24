@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-  namespace = "com.material.shore"
+  namespace = "com.seaglass.shore"
   compileSdk { version = release(37) { minorApiLevel = 2 } }
   defaultConfig { minSdk = 26 }
   buildFeatures { compose = true }

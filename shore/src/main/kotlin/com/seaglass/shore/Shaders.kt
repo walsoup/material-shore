@@ -1,4 +1,4 @@
-package com.material.shore
+package com.seaglass.shore
 
 /*
  * AGSL port of GLASS_FRAG from the original sea glass website. Same constants, one piece per shader.

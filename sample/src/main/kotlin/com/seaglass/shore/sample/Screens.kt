@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
 
-package com.material.shore.sample
+package com.seaglass.shore.sample
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -41,28 +41,28 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
-import com.material.shore.GlassButton
-import com.material.shore.GlassButtonGroup
-import com.material.shore.GlassCard
-import com.material.shore.GlassColor
-import com.material.shore.GlassCut
-import com.material.shore.GlassFabMenu
-import com.material.shore.GlassIconButton
-import com.material.shore.GlassListItem
-import com.material.shore.GlassLoader
-import com.material.shore.GlassMenuItem
-import com.material.shore.GlassNavBar
-import com.material.shore.GlassNavItem
-import com.material.shore.GlassShape
-import com.material.shore.GlassSize
-import com.material.shore.GlassSlider
-import com.material.shore.GlassSplitButton
-import com.material.shore.GlassStage
-import com.material.shore.GlassSwitch
-import com.material.shore.GlassToolbar
-import com.material.shore.Shore
-import com.material.shore.rememberGlassMorph
-import com.material.shore.seaGlass
+import com.seaglass.shore.GlassButton
+import com.seaglass.shore.GlassButtonGroup
+import com.seaglass.shore.GlassCard
+import com.seaglass.shore.GlassColor
+import com.seaglass.shore.GlassCut
+import com.seaglass.shore.GlassFabMenu
+import com.seaglass.shore.GlassIconButton
+import com.seaglass.shore.GlassListItem
+import com.seaglass.shore.GlassLoader
+import com.seaglass.shore.GlassMenuItem
+import com.seaglass.shore.GlassNavBar
+import com.seaglass.shore.GlassNavItem
+import com.seaglass.shore.GlassShape
+import com.seaglass.shore.GlassSize
+import com.seaglass.shore.GlassSlider
+import com.seaglass.shore.GlassSplitButton
+import com.seaglass.shore.GlassStage
+import com.seaglass.shore.GlassSwitch
+import com.seaglass.shore.GlassToolbar
+import com.seaglass.shore.Shore
+import com.seaglass.shore.rememberGlassMorph
+import com.seaglass.shore.seaGlass
 
 /** The site's beach photo, and its night grade. */
 @Composable

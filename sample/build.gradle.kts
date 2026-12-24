@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-  namespace = "com.material.shore.sample"
+  namespace = "com.seaglass.shore.sample"
   compileSdk { version = release(37) { minorApiLevel = 2 } }
   defaultConfig {
-    applicationId = "com.material.shore.sample"
+    applicationId = "com.seaglass.shore.sample"
     minSdk = 26
     targetSdk = 37
     versionCode = 1

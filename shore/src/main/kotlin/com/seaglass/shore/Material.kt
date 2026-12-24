@@ -1,4 +1,4 @@
-package com.material.shore
+package com.seaglass.shore
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable

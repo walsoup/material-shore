@@ -1,4 +1,4 @@
-package com.material.shore
+package com.seaglass.shore
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.Composable

@@ -1,6 +1,6 @@
 # Material Shore
 
-Material 3 Expressive made of sea glass, for Jetpack Compose. Package `com.material.shore`.
+Material 3 Expressive made of sea glass, for Jetpack Compose. Package `com.seaglass.shore`.
 
 ## Map
 

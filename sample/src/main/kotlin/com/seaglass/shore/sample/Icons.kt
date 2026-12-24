@@ -1,4 +1,4 @@
-package com.material.shore.sample
+package com.seaglass.shore.sample
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor

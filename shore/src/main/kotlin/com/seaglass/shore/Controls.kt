@@ -1,6 +1,6 @@
 @file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
-package com.material.shore
+package com.seaglass.shore
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing

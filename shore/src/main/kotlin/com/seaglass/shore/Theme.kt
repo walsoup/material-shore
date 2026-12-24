@@ -1,4 +1,4 @@
-package com.material.shore
+package com.seaglass.shore
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
