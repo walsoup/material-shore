@@ -1,0 +1,3 @@
+<resources>
+  <style name="Shore" parent="android:Theme.Material.NoActionBar" />
+</resources>
