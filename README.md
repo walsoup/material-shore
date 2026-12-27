@@ -75,4 +75,4 @@ The sample app is in `sample`, and there is an APK in [Releases](https://github.
 
 It draws on the CPU and takes 20 to 30 minutes. Add `--tests '*tides*'` for one screen.
 
-The font is Google Sans Flex, under the [SIL Open Font License](licenses/GoogleSansFlex-OFL.txt).
+The code is under the [MIT License](LICENSE). The font is Google Sans Flex, under the [SIL Open Font License](licenses/GoogleSansFlex-OFL.txt).
