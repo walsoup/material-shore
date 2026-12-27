@@ -15,6 +15,15 @@ android {
     versionName = "0.1"
   }
   buildFeatures { compose = true }
+  buildTypes {
+    // What to put on a phone to judge speed. A debug build is slower.
+    release {
+      isMinifyEnabled = true
+      isShrinkResources = true
+      proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+      signingConfig = signingConfigs.getByName("debug")
+    }
+  }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17

@@ -32,6 +32,11 @@ class GlassShape private constructor(
     constructor(corner: Dp) : this(corner, corner, corner, corner)
     internal constructor(table: Bitmap, turn: Float) : this(1000.dp, 1000.dp, 1000.dp, 1000.dp, table, turn)
 
+    override fun equals(other: Any?) = other is GlassShape && topStart == other.topStart && topEnd == other.topEnd &&
+        bottomEnd == other.bottomEnd && bottomStart == other.bottomStart && table === other.table && turn == other.turn
+
+    override fun hashCode() = (topStart.hashCode() * 31 + bottomEnd.hashCode()) * 31 + turn.hashCode()
+
     companion object {
         val Capsule = GlassShape(1000.dp)
     }

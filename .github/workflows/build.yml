@@ -17,8 +17,8 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v5
-      - name: Build the library and the sample app
-        run: ./gradlew :shore:assembleRelease :sample:assembleDebug
+      - name: Compile the shaders and build the library and the sample app
+        run: ./gradlew :shore:testDebugUnitTest :shore:assembleRelease :sample:assembleDebug
       - uses: actions/upload-artifact@v5
         with:
           name: material-shore

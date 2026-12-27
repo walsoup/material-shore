@@ -110,7 +110,7 @@ private fun GlassSize.text() = when (this) {
     GlassSize.ExtraLarge -> MaterialTheme.typography.displaySmallEmphasized
 }
 
-/** Round at rest, squeezed while pressed. A [checked] button stays square. */
+/** Round at rest, squeezed while pressed. A [checked] button stays square. Leave [checked] null unless it switches on and off. */
 @Composable
 fun GlassButton(
     text: String,
@@ -119,13 +119,14 @@ fun GlassButton(
     color: GlassColor = GlassColor.Seafoam,
     size: GlassSize = GlassSize.Medium,
     icon: ImageVector? = null,
-    checked: Boolean = false,
+    checked: Boolean? = null,
     enabled: Boolean = true,
+    cut: GlassCut = GlassCut.Control,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
     val pressed by interactionSource.collectIsPressedAsState()
     val corner = animateDpAsState(
-        if (pressed) size.pressed else if (checked) size.square else size.height / 2,
+        if (pressed) size.pressed else if (checked == true) size.square else size.height / 2,
         MaterialTheme.motionScheme.fastSpatialSpec(), label = "corner",
     )
     val glass = if (enabled) color.legible() else color.legible().disabled()
@@ -133,8 +134,8 @@ fun GlassButton(
         modifier
             .minimumInteractiveComponentSize()
             .height(size.height)
-            .seaGlass({ glass }, touch = rememberGlassTouch(interactionSource)) { GlassShape(corner.value.coerceAtLeast(0.dp)) }
-            .clickable(interactionSource, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .seaGlass({ glass }, cut, rememberGlassTouch(interactionSource)) { GlassShape(corner.value.coerceAtLeast(0.dp)) }
+            .press(checked, interactionSource, enabled, onClick)
             .padding(horizontal = size.side),
         horizontalArrangement = Arrangement.spacedBy(size.gap, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.CenterVertically,
@@ -145,7 +146,15 @@ fun GlassButton(
     }
 }
 
-/** A circle that melts into a cookie while pressed or [checked]. */
+/** A button, or a toggle that says whether it is on. */
+private fun Modifier.press(checked: Boolean?, source: MutableInteractionSource, enabled: Boolean, onClick: () -> Unit) =
+    if (checked == null) {
+        clickable(source, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+    } else {
+        toggleable(checked, source, indication = null, enabled = enabled, role = Role.Checkbox) { onClick() }
+    }
+
+/** A circle that melts into a cookie while pressed or [checked]. Leave [checked] null unless it switches on and off. */
 @Composable
 fun GlassIconButton(
     icon: ImageVector,
@@ -154,11 +163,11 @@ fun GlassIconButton(
     modifier: Modifier = Modifier,
     color: GlassColor = GlassColor.Seafoam,
     size: GlassSize = GlassSize.Medium,
-    checked: Boolean = false,
+    checked: Boolean? = null,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
 ) {
     val pressed by interactionSource.collectIsPressedAsState()
-    val on = animateFloatAsState(if (checked || pressed) 1f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "melt")
+    val on = animateFloatAsState(if (checked == true || pressed) 1f else 0f, MaterialTheme.motionScheme.defaultSpatialSpec(), label = "melt")
     val morph = rememberGlassMorph(MaterialShapes.Circle, MaterialShapes.Cookie9Sided)
     val glass = color.legible()
     Box(
@@ -166,7 +175,7 @@ fun GlassIconButton(
             .minimumInteractiveComponentSize()
             .size(size.height)
             .seaGlass({ glass }, touch = rememberGlassTouch(interactionSource)) { morph.at(on.value, on.value * 40f) }
-            .clickable(interactionSource, indication = null, role = Role.Button, onClick = onClick)
+            .press(checked, interactionSource, true, onClick)
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center,
     ) { Icon(icon, null, Modifier.size(size.icon), tint = glass.content) }
@@ -257,7 +266,7 @@ fun GlassButtonGroup(
     }
 }
 
-/** The knob is a four-leaf cookie when off. It rolls across, grows and rounds off when on. */
+/** A pale knob in a dark well: a four-leaf cookie when off. It rolls across, grows and rounds off when on. */
 @Composable
 fun GlassSwitch(
     checked: Boolean,
@@ -277,7 +286,7 @@ fun GlassSwitch(
             .toggleable(checked, source, indication = null, role = Role.Switch, onValueChange = onCheckedChange),
         contentAlignment = Alignment.CenterStart,
     ) {
-        Box(Modifier.size(60.dp, 36.dp).seaGlass({ lerp(GlassColor.Milk, full, travel.value.coerceIn(0f, 1f)) }, touch = rememberGlassTouch(source)) { GlassShape.Capsule })
+        Box(Modifier.size(60.dp, 36.dp).seaGlass({ lerp(TrackOff, full, travel.value.coerceIn(0f, 1f)) }, touch = rememberGlassTouch(source)) { GlassShape.Capsule })
         Box(
             Modifier
                 .offset { IntOffset((3.dp + 24.dp * travel.value).roundToPx(), 0) }
@@ -288,8 +297,11 @@ fun GlassSwitch(
     }
 }
 
-private val KnobOn = GlassColor.Milk.copy(tint = Color.White, milky = 1.1f, density = 0.1f, coarseness = 0.2f, chalk = 1f)
-private val KnobOff = GlassColor.Obsidian.copy(tint = Color(0xFF4A5A5E), density = 1.1f, coarseness = 0.2f)
+private val KnobOn = GlassColor.Milk.copy(tint = Color.White, inkNight = GlassColor.Milk.ink, milky = 1.1f, density = 0.1f, coarseness = 0.2f, chalk = 1f)
+private val KnobOff = KnobOn.copy(tint = Color(0xFFDCE6E2), milky = 0.8f)
+
+/** A dark well, so an empty switch still reads as one on pale glass. */
+private val TrackOff = GlassColor.Obsidian.copy(tint = Color(0xFF3F5C62), polish = 0.6f)
 
 /** Two pieces with a gap for the handle. The handle narrows while it is held. */
 @Composable
@@ -332,14 +344,14 @@ fun GlassSlider(
                 val after = (maxWidth - 6.dp) * (1 - fraction) - gap
                 if (before > 6.dp) {
                     Box(
-                        Modifier.width(before).fillMaxHeight().seaGlass({ full }) { GlassShape(outer, 3.dp, 3.dp, outer) },
+                        Modifier.width(before).fillMaxHeight().seaGlass({ full }, GlassCut.Control, GlassTouch.None, LocalWear.current, GlassSlab(maxWidth, false)) { GlassShape(outer, 3.dp, 3.dp, outer) },
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         if (icon != null && before > 44.dp) Icon(icon, null, Modifier.padding(start = 12.dp).size(22.dp), tint = full.content)
                     }
                 }
                 if (after > 6.dp) {
-                    Box(Modifier.align(Alignment.CenterEnd).width(after).fillMaxHeight().seaGlass({ GlassColor.Milk }) { GlassShape(3.dp, outer, outer, 3.dp) })
+                    Box(Modifier.align(Alignment.CenterEnd).width(after).fillMaxHeight().seaGlass({ GlassColor.Milk }, GlassCut.Control, GlassTouch.None, LocalWear.current, GlassSlab(maxWidth, true)) { GlassShape(3.dp, outer, outer, 3.dp) })
                 }
             }
         },
@@ -503,13 +515,13 @@ fun GlassFabMenu(
                         translationY = (1 - out) * 28.dp.toPx() * (rank + 1)
                         transformOrigin = TransformOrigin(1f, 1f)
                     },
-                    color, icon = item.icon,
+                    color, icon = item.icon, cut = GlassCut.Float,
                 )
             }
         }
         Box(
             Modifier.padding(top = 6.dp).size(72.dp)
-                .seaGlass({ glass }, touch = rememberGlassTouch(source)) { morph.at(open.value, open.value * 45f) }
+                .seaGlass({ glass }, GlassCut.Float, rememberGlassTouch(source)) { morph.at(open.value, open.value * 45f) }
                 .toggleable(expanded, source, indication = null, role = Role.Button, onValueChange = onExpand)
                 .semantics { this.contentDescription = contentDescription; stateDescription = if (expanded) "Open" else "Closed" },
             contentAlignment = Alignment.Center,

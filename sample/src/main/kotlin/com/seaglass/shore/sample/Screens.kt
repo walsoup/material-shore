@@ -1,17 +1,20 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalLayoutApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 
 package com.seaglass.shore.sample
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,6 +22,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -27,11 +32,13 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,7 +47,11 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.graphics.shapes.RoundedPolygon
 import com.seaglass.shore.GlassButton
 import com.seaglass.shore.GlassButtonGroup
 import com.seaglass.shore.GlassCard
@@ -61,8 +72,13 @@ import com.seaglass.shore.GlassStage
 import com.seaglass.shore.GlassSwitch
 import com.seaglass.shore.GlassToolbar
 import com.seaglass.shore.Shore
+import com.seaglass.shore.Wear
+import com.seaglass.shore.lerp
 import com.seaglass.shore.rememberGlassMorph
+import com.seaglass.shore.rememberGlassTouch
+import com.seaglass.shore.sceneFade
 import com.seaglass.shore.seaGlass
+import kotlinx.coroutines.launch
 
 /** The site's beach photo, and its night grade. */
 @Composable
@@ -85,6 +101,10 @@ fun App(start: Int = 0) {
                 1 -> Controls()
                 else -> Shapes()
             }
+        }
+        // Lists sink into the beach before they reach the bar.
+        Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(156.dp).sceneFade())
+        Box(Modifier.fillMaxSize().safeDrawingPadding()) {
             Column(
                 Modifier.align(Alignment.BottomCenter).padding(16.dp),
                 horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -118,11 +138,11 @@ private fun Tides() {
     ) {
         GlassCard(Modifier.fillMaxWidth(), GlassColor.Seafoam, GlassShape(48.dp), GlassCut.Shard, PaddingValues(26.dp)) {
             Text("Low tide", style = type.titleLargeEmphasized)
-            Text("4:52", style = type.displayLargeEmphasized)
+            Text("16:52", style = type.displayLargeEmphasized)
             Text("The rock pools are open until about six. Bring shoes you don’t mind getting wet.", style = type.bodyLarge)
         }
         GlassButtonGroup(listOf("Today", "Tomorrow", "Week"), day, { day = it })
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Fact(Modifier.weight(1f), GlassColor.Cobalt, Icons.Wind, "14 km/h", "Wind from the west")
             Fact(Modifier.weight(1f), GlassColor.Rose, Icons.Drop, "19°", "Water, warm enough")
         }
@@ -136,7 +156,7 @@ private fun Tides() {
 
 @Composable
 private fun Fact(modifier: Modifier, color: GlassColor, icon: ImageVector, value: String, label: String) {
-    GlassCard(modifier, color, GlassShape(32.dp)) {
+    GlassCard(modifier.fillMaxHeight(), color, GlassShape(32.dp)) {
         Icon(icon, null, Modifier.size(28.dp))
         Spacer(Modifier.height(20.dp))
         Text(value, style = MaterialTheme.typography.headlineMediumEmphasized)
@@ -188,21 +208,68 @@ private fun Controls() {
     }
 }
 
+private class Piece(val name: String, val shape: RoundedPolygon, val color: GlassColor)
+
+/** Tap a piece and the big one melts into it. The slider is the sea: wet on the left, beached on the right. */
 @Composable
 private fun Shapes() {
-    val pieces = listOf(
-        MaterialShapes.Cookie9Sided to GlassColor.Seafoam, MaterialShapes.Sunny to GlassColor.Amber, MaterialShapes.Clover4Leaf to GlassColor.Kelp,
-        MaterialShapes.Gem to GlassColor.Cobalt, MaterialShapes.Flower to GlassColor.Rose, MaterialShapes.Cookie4Sided to GlassColor.Lavender,
-        MaterialShapes.SoftBurst to GlassColor.Ember, MaterialShapes.Puffy to GlassColor.Milk, MaterialShapes.Cookie12Sided to GlassColor.Citrine,
-        MaterialShapes.Pentagon to GlassColor.Seafoam, MaterialShapes.Clover8Leaf to GlassColor.Obsidian, MaterialShapes.Slanted to GlassColor.Amber,
-    )
-    FlowRow(
-        Modifier.padding(20.dp), maxItemsInEachRow = 3,
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
+    val pieces = remember {
+        listOf(
+            Piece("Cookie", MaterialShapes.Cookie9Sided, GlassColor.Seafoam), Piece("Sun", MaterialShapes.Sunny, GlassColor.Amber),
+            Piece("Clover", MaterialShapes.Clover4Leaf, GlassColor.Kelp), Piece("Gem", MaterialShapes.Gem, GlassColor.Cobalt),
+            Piece("Flower", MaterialShapes.Flower, GlassColor.Rose), Piece("Square cookie", MaterialShapes.Cookie4Sided, GlassColor.Lavender),
+            Piece("Burst", MaterialShapes.SoftBurst, GlassColor.Ember), Piece("Puff", MaterialShapes.Puffy, GlassColor.Milk),
+            Piece("Round cookie", MaterialShapes.Cookie12Sided, GlassColor.Citrine), Piece("Pentagon", MaterialShapes.Pentagon, GlassColor.Seafoam),
+            Piece("Eight-leaf clover", MaterialShapes.Clover8Leaf, GlassColor.Obsidian), Piece("Slant", MaterialShapes.Slanted, GlassColor.Amber),
+        )
+    }
+    var from by remember { mutableIntStateOf(4) }
+    var to by remember { mutableIntStateOf(4) }
+    var wear by remember { mutableFloatStateOf(Wear.Tumble) }
+    val melt = remember { Animatable(1f) }
+    val dye = remember { Animatable(1f) }
+    val spatial = MaterialTheme.motionScheme.slowSpatialSpec<Float>()
+    val effects = MaterialTheme.motionScheme.slowEffectsSpec<Float>()
+    LaunchedEffect(to) {
+        if (from == to) return@LaunchedEffect
+        launch { dye.animateTo(1f, effects) }
+        melt.animateTo(1f, spatial)
+    }
+    val big = rememberGlassMorph(pieces[from].shape, pieces[to].shape)
+    val scope = rememberCoroutineScope()
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 110.dp),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        pieces.forEach { (shape, color) ->
-            val morph = rememberGlassMorph(shape)
-            Box(Modifier.size(114.dp).seaGlass({ color }, GlassCut.Pebble) { morph.at(0f) })
+        Box(
+            Modifier.size(320.dp).seaGlass({ lerp(pieces[from].color, pieces[to].color, dye.value) }, GlassCut.Pebble, wear = wear) {
+                big.at(melt.value, melt.value * 360f)
+            },
+        )
+        GlassSlider(wear, { wear = it }, Modifier.semantics { contentDescription = "Wear" }, GlassColor.Seafoam, icon = Icons.Drop)
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            pieces.chunked(4).forEachIndexed { row, few ->
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    few.forEachIndexed { column, piece ->
+                        val index = row * 4 + column
+                        val source = remember { MutableInteractionSource() }
+                        val morph = rememberGlassMorph(piece.shape)
+                        Box(
+                            Modifier.weight(1f).aspectRatio(1f)
+                                .seaGlass({ piece.color }, GlassCut.Pebble, rememberGlassTouch(source), wear) { morph.at(0f) }
+                                .selectable(index == to, source, indication = null, role = Role.RadioButton) {
+                                    if (index != to) scope.launch {
+                                        melt.snapTo(0f)
+                                        dye.snapTo(0f)
+                                        from = to
+                                        to = index
+                                    }
+                                }
+                                .semantics { contentDescription = piece.name },
+                        )
+                    }
+                }
+            }
         }
     }
 }
